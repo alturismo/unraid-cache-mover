@@ -307,7 +307,10 @@ rm -f $(ls &plgPATH;/&name;*.txz 2>/dev/null|grep -v '&version;')
  <INLINE>
   echo "Removing &name;..."
   echo "can take a while as python3 is ..."
-  removepkg &plgPATH;/*.txz  1> /dev/null
+  # remove only the packages installed from this plugin folder, so a python3 from /boot/extra or another plugin stays
+  for pkg in $(grep -ls "^PACKAGE LOCATION: *&plgPATH;/" /var/lib/pkgtools/packages/*); do
+    removepkg "$(basename "$pkg")"  1> /dev/null
+  done
   rm -rf &plgPATH;
   rm -rf &emhttp;
   sed -i 's/^script_cron_state=.*//' /boot/config/plugins/cache-mover/cachemoversettings
