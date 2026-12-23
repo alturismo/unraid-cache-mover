@@ -45,8 +45,10 @@ mover_source_files="$move_excl_list $move_tune_list"
 	cat $move_tune_list | while read directorys
 		do
 			if [[ ! -d "$directorys" ]]; then
-			echo "$directorys is NOT here"
-				grep -xFv -- "$directorys" $move_tune_list  > "$tmplist" && mv "$tmplist" $move_tune_list
+				echo "$directorys is NOT here"
+				if { grep -xFv -- "$directorys" "$move_tune_list" || [ "$?" -eq 1 ]; } > "$tmplist"; then
+					mv "$tmplist" "$move_tune_list"
+				fi
 			fi
 		sed -i '/^[[:space:]]*$/d' $move_tune_list 2> /dev/null
 		done
